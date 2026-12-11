@@ -32,7 +32,17 @@ const api = {
     const name = clean(b.name, 40);
     if (!name) return [400, { error: "Введіть ім'я" }];
     let p = db.people.find(x => x.name.toLowerCase() === name.toLowerCase());
-    if (!p) {
+    if (p) {
+      // name is taken - only let in with a one-time code from the admin
+      const code = clean(b.code, 10);
+      if (!code) return [409, { error: "Це ім'я вже зайняте. Якщо це ти з іншого пристрою, попроси в організатора код входу.", taken: true }];
+      if (!p.loginCode || code !== p.loginCode) {
+        // too many wrong tries - burn the code so it can't be guessed
+        if (p.loginCode && ++p.codeTries >= 5) { p.loginCode = null; save(); }
+        return [403, { error: 'Невірний код', taken: true }];
+      }
+      p.loginCode = null; save();
+    } else {
       if (Object.keys(db.pairs).length) return [409, { error: 'Жеребкування вже відбулося, нових учасників додати не можна' }];
       p = { id: crypto.randomBytes(8).toString('hex'), token: crypto.randomBytes(16).toString('hex'), name, want: '', nowant: '', t: Date.now() };
       db.people.push(p); save();
@@ -74,6 +84,13 @@ const api = {
     if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];
     db.pairs = {}; db.round = Date.now(); save();
     return [200, { ok: true }];
+  },
+  'POST /api/code': b => {
+    if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];
+    const p = db.people.find(x => x.name === b.name);
+    if (!p) return [404, { error: 'Немає такого учасника' }];
+    p.loginCode = String(crypto.randomInt(100000, 1000000)); p.codeTries = 0; save();
+    return [200, { code: p.loginCode }];
   },
   'POST /api/remove': b => {
     if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];

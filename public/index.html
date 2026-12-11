@@ -84,16 +84,17 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 <section class="card" id="loading"><div class="msg" id="loadMsg">Завантажую…</div></section>
 
 <section class="card hide" id="join">
-<h2>Як тебе звати?</h2><p class="hint">Якщо ти вже записувався, просто впиши те саме ім'я.</p>
+<h2>Як тебе звати?</h2><p class="hint">Ім'я закріплюється за цим пристроєм. Зайти з іншого можна тільки з кодом від організатора.</p>
 <form id="jf" class="row" style="margin-top:0">
 <input id="nm" maxlength="40" placeholder="Наприклад, Петро" autocomplete="given-name" aria-label="Ім'я">
+<input id="code" class="hide" inputmode="numeric" maxlength="6" placeholder="Код від організатора" aria-label="Код входу" autocomplete="one-time-code">
 <button type="submit" id="jb">Я в грі!</button>
 </form>
 <div class="msg" id="jMsg"></div>
 </section>
 
 <section class="card hide" id="meCard">
-<div class="hello"><span>🎄</span><b id="myName"></b><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button><button class="soft" id="out" type="button" title="Вийти">Вийти</button></div>
+<div class="hello"><span>🎄</span><b id="myName"></b><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button></div>
 <div class="wl hide" id="myWl"></div>
 <form id="wf" class="hide">
 <label for="want">Що я хочу отримати</label><textarea id="want" maxlength="400" placeholder="Книжку, теплі шкарпетки, настолку…"></textarea>
@@ -129,7 +130,7 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 
 <section class="card hide" id="admin">
 <h2>Для організатора</h2>
-<div class="msg" style="margin-top:0">Коли всі запишуться, натисни «Розподілити». Якщо щось пішло не так, жеребкування можна скинути й провести заново.</div>
+<div class="msg" style="margin-top:0">Коли всі запишуться, натисни «Розподілити». Якщо щось пішло не так, жеребкування можна скинути й провести заново. Якщо хтось хоче зайти з іншого пристрою, натисни «код» біля його імені й передай йому цей код.</div>
 <div class="row"><button class="green" id="draw" type="button">Розподілити</button><button class="soft" id="reset" type="button">Скинути жеребкування</button></div>
 <div class="msg" id="aMsg"></div>
 <div class="chips" id="aList" style="margin-top:14px"></div>
@@ -146,7 +147,7 @@ let token=ls.get('santa_token'),admin=ls.get('santa_admin'),S=null,msgs=[],tab='
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const wl=(box,p)=>{box.textContent='';if(p.want){const d=el('div','want');d.append(el('small','','Хоче'),el('span','',p.want));box.append(d)}if(p.nowant){const d=el('div','nowant');d.append(el('small','','Не хоче'),el('span','',p.nowant));box.append(d)}const L=(p.links||[]).filter(u=>/^https?:\/\//i.test(u));if(L.length){const d=el('div','want links');d.append(el('small','','Посилання'));for(const u of L){const a=el('a','',u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60));a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}box.append(d)}box.classList.toggle('hide',!p.want&&!p.nowant&&!L.length)};
 const addLink=v=>{const r=el('div');const i=el('input');i.type='url';i.placeholder='https://...';i.value=v||'';i.setAttribute('aria-label','Посилання');const x=el('button','soft','✕');x.type='button';x.title='Прибрати посилання';x.onclick=()=>r.remove();r.append(i,x);$('lnk').append(r);return i};
-async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token,admin},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Помилка сервера');return j}
+async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token,admin},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Помилка сервера');e.taken=j.taken;throw e}return j}
 
 async function load(){
   try{S=await api('state');render()}catch(e){$('loadMsg').textContent='Сервер не відповідає. Спробуй оновити сторінку.';$('loading').classList.remove('hide')}
@@ -185,15 +186,14 @@ function render(){
   $('admin').classList.toggle('hide',!S.isAdmin);
   $('draw').disabled=drawn||S.people.length<3;$('reset').disabled=!drawn;
   if(S.isAdmin){if(!$('aMsg').dataset.err)$('aMsg').textContent=!drawn&&S.people.length<3?'Потрібно щонайменше 3 учасники.':'';
-    const A=$('aList');A.textContent='';if(!drawn)for(const n of S.people){const c=el('span','chip',n);const x=el('button','','✕');x.type='button';x.title='Видалити '+n;x.onclick=()=>adm('remove',{name:n});c.append(x);A.append(c)}}
+    const A=$('aList');A.textContent='';for(const n of S.people){const c=el('span','chip',n);const k=el('button','','код');k.type='button';k.title='Код входу для '+n;k.onclick=async()=>{try{const r=await api('code',{name:n});$('aMsg').dataset.err='1';$('aMsg').textContent='Код входу для '+n+': '+r.code+' (одноразовий)'}catch(e){$('aMsg').textContent=e.message}};c.append(k);if(!drawn){const x=el('button','','✕');x.type='button';x.title='Видалити '+n;x.onclick=()=>adm('remove',{name:n});c.append(x)}A.append(c)}}
 }
 async function adm(p,b){$('aMsg').dataset.err='';try{await api(p,b)}catch(e){$('aMsg').dataset.err='1';$('aMsg').textContent=e.message}load()}
 
 $('jf').addEventListener('submit',async e=>{e.preventDefault();const name=$('nm').value.trim();if(!name)return;
   $('jb').disabled=true;$('jMsg').textContent='';
-  try{const r=await api('join',{name});token=r.token;ls.set('santa_token',token);await load()}catch(err){$('jMsg').textContent=err.message}
+  try{const r=await api('join',{name,code:$('code').value.trim()});token=r.token;ls.set('santa_token',token);$('code').value='';$('code').classList.add('hide');await load()}catch(err){$('jMsg').textContent=err.message;if(err.taken){$('code').classList.remove('hide');$('code').focus()}}
   $('jb').disabled=false});
-$('out').addEventListener('click',()=>{token=null;ls.set('santa_token',null);msgs=[];lastChat='';$('chatCard').classList.add('hide');load()});
 $('wBtn').addEventListener('click',()=>{const m=S.me||{};$('want').value=m.want||'';$('nowant').value=m.nowant||'';$('lnk').textContent='';(m.links||[]).forEach(addLink);$('wf').classList.remove('hide');$('myWl').classList.add('hide');$('wBtn').classList.add('hide');$('want').focus()});
 const closeW=()=>{$('wf').classList.add('hide');$('wBtn').classList.remove('hide');render()};
 $('addL').addEventListener('click',()=>{if($('lnk').children.length<8)addLink('').focus()});
