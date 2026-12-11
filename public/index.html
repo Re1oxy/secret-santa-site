@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таємний Санта 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1a3a;--bg2:#13285a;--card:#fffaf3;--ink:#1c1a24;--mute:#6f6878;--red:#e63946;--red2:#b8202d;--gold:#ffc94d;--green:#1f8a5b;--line:#ece3d6;--snow:#fff}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 70%,#1d3a78 100%) fixed;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,#fff 1.6px,transparent 2.2px),radial-gradient(circle,#ffffffaa 1.1px,transparent 1.6px),radial-gradient(circle,#ffffff66 .8px,transparent 1.2px);background-size:120px 120px,70px 70px,40px 40px;animation:fall 22s linear infinite}
+@keyframes fall{to{background-position:60px 1200px,-40px 700px,20px 400px}}
+@media(prefers-reduced-motion:reduce){.snow{animation:none}}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:24px 16px 64px}
+header{text-align:center;color:#fff;padding:8px 0 20px}
+header svg{width:min(260px,62vw);height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 12px 30px #0008)}
+h1{font:800 clamp(32px,8vw,50px)/1.05 Unbounded,Rubik,sans-serif;margin:0;letter-spacing:-.01em}
+header p{margin:10px auto 0;max-width:30em;color:#d9e2ff}
+.card{background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 18px 40px #0006}
+h2{font:600 19px/1.2 Unbounded,Rubik,sans-serif;margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px;font-weight:500}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--red);outline:0}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:12px 20px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--red2);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.soft{background:#f3ebe0;color:var(--ink);box-shadow:0 4px 0 #ddd0bf}
+button.green{background:var(--green);box-shadow:0 4px 0 #136a43}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row input{flex:1 1 200px}
+.row button{flex:none}
+.hide{display:none!important}
+.msg{font-size:14px;color:var(--mute);margin-top:10px}
+.hello{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hello b{font:600 20px Unbounded,Rubik,sans-serif}
+.hello .sp{flex:1}
+.wl{display:grid;gap:10px;margin-top:14px}
+.wl div{border-radius:14px;padding:12px 14px}
+.want{background:#e8f6ef}.nowant{background:#fdeaea}
+.wl small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.want small{color:var(--green)}.nowant small{color:var(--red2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#f3ebe0;border-radius:999px;padding:7px 14px;font-weight:500}
+.chip.me{background:var(--gold)}
+.lnk{display:grid;gap:8px}.lnk div{display:flex;gap:8px}.lnk input{flex:1}.lnk button{flex:none;min-width:48px;padding:0}
+.links a{display:block;color:#1d4fd8;overflow-wrap:anywhere;padding:2px 0}
+.chip button{min-height:28px;padding:0 8px;margin-left:6px;font-size:14px;box-shadow:none;background:transparent;color:var(--red2)}
+.reveal{background:linear-gradient(135deg,var(--red),#c21f4a);color:#fff;text-align:center;padding:28px 22px}
+.reveal .lbl{opacity:.9}
+.reveal .who{font:800 clamp(34px,9vw,52px)/1.05 Unbounded,Rubik,sans-serif;margin:10px 0 6px}
+.reveal .wl div{text-align:start;color:var(--ink)}
+.tabs{display:flex;gap:6px;background:#f3ebe0;border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;box-shadow:none;background:transparent;color:var(--ink);min-height:44px;padding:8px 10px;font-size:15px}
+.tabs button[aria-selected=true]{background:#fff;box-shadow:0 2px 6px #0001}
+.chat{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.b{max-width:80%;padding:9px 13px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.b small{display:block;font-size:12px;font-weight:700;opacity:.75;margin-bottom:1px}
+.b.mine{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:5px}
+.b.their{align-self:flex-start;background:#f3ebe0;border-bottom-left-radius:5px}
+.empty{color:var(--mute);text-align:center;margin:auto;font-size:15px;max-width:22em}
+.hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
+</style></head><body>
+<div class="snow" aria-hidden="true"></div>
+<main>
+<header>
+<svg viewBox="0 0 260 170" aria-hidden="true">
+ <polygon points="70,10 30,80 50,80 18,130 122,130 90,80 110,80" fill="#1f8a5b"/>
+ <rect x="62" y="130" width="16" height="18" fill="#7a4a2a"/>
+ <polygon points="70,0 74,10 85,10 76,16 80,27 70,20 60,27 64,16 55,10 66,10" fill="#ffc94d"/>
+ <circle cx="58" cy="60" r="5" fill="#e63946"/><circle cx="84" cy="96" r="5" fill="#ffc94d"/><circle cx="48" cy="112" r="5" fill="#fff"/><circle cx="96" cy="118" r="5" fill="#e63946"/><circle cx="74" cy="44" r="4" fill="#fff"/>
+ <rect x="138" y="72" width="104" height="80" rx="8" fill="#e63946"/>
+ <rect x="130" y="56" width="120" height="26" rx="7" fill="#c21f3a"/>
+ <rect x="182" y="56" width="16" height="96" fill="#ffc94d"/>
+ <path d="M190 56c-22-30-46-18-34-4 8 9 34 4 34 4zM190 56c22-30 46-18 34-4-8 9-34 4-34 4z" fill="none" stroke="#ffc94d" stroke-width="7" stroke-linecap="round"/>
+ <ellipse cx="130" cy="156" rx="125" ry="10" fill="#fff" opacity=".9"/>
+</svg>
+<h1>Таємний Санта 2027</h1>
+<p>Впиши своє ім'я, розкажи, що хочеш отримати (побажання можна змінювати будь-коли), і чекай на жеребкування. Кому ти даруєш, дізнаєшся тільки ти.</p>
+</header>
+
+<section class="card" id="loading"><div class="msg" id="loadMsg">Завантажую…</div></section>
+
+<section class="card hide" id="join">
+<h2>Як тебе звати?</h2><p class="hint">Якщо ти вже записувався, просто впиши те саме ім'я.</p>
+<form id="jf" class="row" style="margin-top:0">
+<input id="nm" maxlength="40" placeholder="Наприклад, Петро" autocomplete="given-name" aria-label="Ім'я">
+<button type="submit" id="jb">Я в грі!</button>
+</form>
+<div class="msg" id="jMsg"></div>
+</section>
+
+<section class="card hide" id="meCard">
+<div class="hello"><span>🎄</span><b id="myName"></b><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button><button class="soft" id="out" type="button" title="Вийти">Вийти</button></div>
+<div class="wl hide" id="myWl"></div>
+<form id="wf" class="hide">
+<label for="want">Що я хочу отримати</label><textarea id="want" maxlength="400" placeholder="Книжку, теплі шкарпетки, настолку…"></textarea>
+<label for="nowant">Чого я точно не хочу</label><textarea id="nowant" maxlength="400" placeholder="Солодке, парфуми, сувеніри-пилозбірники…"></textarea>
+<label>Посилання на речі (необов'язково)</label><div id="lnk" class="lnk"></div><button class="soft" type="button" id="addL" style="margin-top:8px">+ Додати посилання</button>
+<div class="row"><button class="green" type="submit">Зберегти</button><button class="soft" type="button" id="wCancel">Скасувати</button></div>
+</form>
+<div class="msg" id="wMsg"></div>
+</section>
+
+<section class="card reveal hide" id="reveal">
+<div class="lbl">Ти Таємний Санта для</div>
+<div class="who" id="rName"></div>
+<div class="wl" id="rWl"></div>
+</section>
+
+<section class="card hide" id="chatCard">
+<h2>Чат</h2>
+<div class="tabs" role="tablist">
+<button role="tab" id="tKid" aria-selected="true">Мій підопічний</button>
+<button role="tab" id="tSanta" aria-selected="false">Мій Санта</button>
+</div>
+<p class="hint" id="cHint"></p>
+<div class="chat" id="chat"></div>
+<form id="cf" class="row"><input id="ct" maxlength="500" placeholder="Повідомлення…" aria-label="Повідомлення" autocomplete="off"><button type="submit">Надіслати</button></form>
+</section>
+
+<section class="card">
+<h2>Учасники: <span id="cnt">0</span></h2>
+<div class="chips" id="list"></div>
+<div class="msg" id="state"></div>
+</section>
+
+<section class="card hide" id="admin">
+<h2>Для організатора</h2>
+<div class="msg" style="margin-top:0">Коли всі запишуться, натисни «Розподілити». Якщо щось пішло не так, жеребкування можна скинути й провести заново.</div>
+<div class="row"><button class="green" id="draw" type="button">Розподілити</button><button class="soft" id="reset" type="button">Скинути жеребкування</button></div>
+<div class="msg" id="aMsg"></div>
+<div class="chips" id="aList" style="margin-top:14px"></div>
+</section>
+<footer>З Новим 2027 роком!</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const q=new URLSearchParams(location.search);
+if(q.get('admin')){ls.set('santa_admin',q.get('admin'));history.replaceState(null,'','/')}
+let token=ls.get('santa_token'),admin=ls.get('santa_admin'),S=null,msgs=[],tab='kid',lastChat='';
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const wl=(box,p)=>{box.textContent='';if(p.want){const d=el('div','want');d.append(el('small','','Хоче'),el('span','',p.want));box.append(d)}if(p.nowant){const d=el('div','nowant');d.append(el('small','','Не хоче'),el('span','',p.nowant));box.append(d)}const L=(p.links||[]).filter(u=>/^https?:\/\//i.test(u));if(L.length){const d=el('div','want links');d.append(el('small','','Посилання'));for(const u of L){const a=el('a','',u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60));a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}box.append(d)}box.classList.toggle('hide',!p.want&&!p.nowant&&!L.length)};
+const addLink=v=>{const r=el('div');const i=el('input');i.type='url';i.placeholder='https://...';i.value=v||'';i.setAttribute('aria-label','Посилання');const x=el('button','soft','✕');x.type='button';x.title='Прибрати посилання';x.onclick=()=>r.remove();r.append(i,x);$('lnk').append(r);return i};
+async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token,admin},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Помилка сервера');return j}
+
+async function load(){
+  try{S=await api('state');render()}catch(e){$('loadMsg').textContent='Сервер не відповідає. Спробуй оновити сторінку.';$('loading').classList.remove('hide')}
+}
+async function loadChat(text){
+  if(!S||!S.kid)return;
+  try{const r=await api('chat',{with:tab,text});const k=JSON.stringify(r.msgs);if(k!==lastChat||text){lastChat=k;msgs=r.msgs;renderChat()}}catch(e){$('cHint').textContent=e.message}
+}
+
+function renderChat(){
+  const box=$('chat'),kid=S.kid;
+  $('cHint').textContent=tab==='kid'?'Ти пишеш як Санта. '+kid.name+' не дізнається, що це ти.':'Тут тобі пише твій Таємний Санта. Можна поставити йому запитання.';
+  box.textContent='';
+  if(!msgs.length)box.append(el('div','empty',tab==='kid'?'Напиши підопічному щось загадкове, він побачить це від імені Санти 🎅':'Поки Санта мовчить. Напиши йому першим!'));
+  for(const m of msgs){const b=el('div','b '+(m.mine?'mine':'their'));b.append(el('small','',m.mine?'Ти':(m.from==='s'?'Таємний Санта 🎅':kid.name)),el('span','',m.text));box.append(b)}
+  box.scrollTop=box.scrollHeight;
+}
+
+function render(){
+  $('loading').classList.add('hide');
+  const mine=S.me,drawn=S.drawn;
+  $('join').classList.toggle('hide',!!mine);
+  $('jb').textContent=drawn?'Увійти':'Я в грі!';
+  $('meCard').classList.toggle('hide',!mine);
+  if(mine){$('myName').textContent=mine.name;if($('wf').classList.contains('hide'))wl($('myWl'),mine);$('wBtn').textContent=(mine.want||mine.nowant)?'Змінити побажання':'Додати побажання'}
+  $('cnt').textContent=S.people.length;
+  const L=$('list');L.textContent='';
+  if(!S.people.length)L.append(el('span','msg','Поки нікого. Будь першим!'));
+  for(const n of S.people)L.append(el('span','chip'+(mine&&n===mine.name?' me':''),n));
+  $('reveal').classList.toggle('hide',!S.kid);
+  if(S.kid){$('rName').textContent=S.kid.name;wl($('rWl'),S.kid)}
+  const showChat=!!S.kid;
+  if(showChat&&$('chatCard').classList.contains('hide')){$('chatCard').classList.remove('hide');loadChat()}
+  $('chatCard').classList.toggle('hide',!showChat);
+  $('state').textContent=drawn?'Жеребкування проведено 🎁':'Чекаємо, поки всі запишуться, потім організатор проведе жеребкування.';
+  $('admin').classList.toggle('hide',!S.isAdmin);
+  $('draw').disabled=drawn||S.people.length<3;$('reset').disabled=!drawn;
+  if(S.isAdmin){if(!$('aMsg').dataset.err)$('aMsg').textContent=!drawn&&S.people.length<3?'Потрібно щонайменше 3 учасники.':'';
+    const A=$('aList');A.textContent='';if(!drawn)for(const n of S.people){const c=el('span','chip',n);const x=el('button','','✕');x.type='button';x.title='Видалити '+n;x.onclick=()=>adm('remove',{name:n});c.append(x);A.append(c)}}
+}
+async function adm(p,b){$('aMsg').dataset.err='';try{await api(p,b)}catch(e){$('aMsg').dataset.err='1';$('aMsg').textContent=e.message}load()}
+
+$('jf').addEventListener('submit',async e=>{e.preventDefault();const name=$('nm').value.trim();if(!name)return;
+  $('jb').disabled=true;$('jMsg').textContent='';
+  try{const r=await api('join',{name});token=r.token;ls.set('santa_token',token);await load()}catch(err){$('jMsg').textContent=err.message}
+  $('jb').disabled=false});
+$('out').addEventListener('click',()=>{token=null;ls.set('santa_token',null);msgs=[];lastChat='';$('chatCard').classList.add('hide');load()});
+$('wBtn').addEventListener('click',()=>{const m=S.me||{};$('want').value=m.want||'';$('nowant').value=m.nowant||'';$('lnk').textContent='';(m.links||[]).forEach(addLink);$('wf').classList.remove('hide');$('myWl').classList.add('hide');$('wBtn').classList.add('hide');$('want').focus()});
+const closeW=()=>{$('wf').classList.add('hide');$('wBtn').classList.remove('hide');render()};
+$('addL').addEventListener('click',()=>{if($('lnk').children.length<8)addLink('').focus()});
+$('wCancel').addEventListener('click',closeW);
+$('wf').addEventListener('submit',async e=>{e.preventDefault();
+  try{await api('wish',{want:$('want').value,nowant:$('nowant').value,links:[...$('lnk').querySelectorAll('input')].map(i=>{const v=i.value.trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v}).filter(Boolean)});$('wMsg').textContent='Збережено ✨';setTimeout(()=>$('wMsg').textContent='',2500);$('wf').classList.add('hide');$('wBtn').classList.remove('hide');await load()}catch(err){$('wMsg').textContent=err.message}});
+const setTab=t=>{tab=t;$('tKid').setAttribute('aria-selected',t==='kid');$('tSanta').setAttribute('aria-selected',t==='santa');msgs=[];lastChat='';renderChat();loadChat()};
+$('tKid').addEventListener('click',()=>setTab('kid'));$('tSanta').addEventListener('click',()=>setTab('santa'));
+$('cf').addEventListener('submit',async e=>{e.preventDefault();const text=$('ct').value.trim();if(!text)return;$('ct').value='';await loadChat(text)});
+$('draw').addEventListener('click',()=>adm('draw'));
+$('reset').addEventListener('click',()=>{const r=$('reset');if(r.dataset.c!=='1'){r.dataset.c='1';r.textContent='Точно скинути?';return}r.dataset.c='';r.textContent='Скинути жеребкування';adm('reset')});
+
+load();
+setInterval(load,8000);
+setInterval(()=>loadChat(),3000);
+}
+</script>
+</body></html>
