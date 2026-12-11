@@ -15,6 +15,11 @@ let saveT = null;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => fs.writeFile(DATA, JSON.stringify(db, null, 1), () => {}), 200); };
 save();
 
+const newPin = () => String(crypto.randomInt(100000, 1000000));
+// older entries don't have a personal code yet
+for (const p of db.people) if (!p.pin) p.pin = newPin();
+save();
+
 const byToken = t => db.people.find(p => p.token === t);
 const byId = id => db.people.find(p => p.id === id);
 const santaOf = id => Object.keys(db.pairs).find(k => db.pairs[k] === id);
@@ -33,18 +38,23 @@ const api = {
     if (!name) return [400, { error: "Введіть ім'я" }];
     let p = db.people.find(x => x.name.toLowerCase() === name.toLowerCase());
     if (p) {
-      // name is taken - only let in with a one-time code from the admin
+      // name is taken - need the personal code (or a one-time code from the admin)
       const code = clean(b.code, 10);
-      if (!code) return [409, { error: "Це ім'я вже зайняте. Якщо це ти з іншого пристрою, попроси в організатора код входу.", taken: true }];
-      if (!p.loginCode || code !== p.loginCode) {
-        // too many wrong tries - burn the code so it can't be guessed
-        if (p.loginCode && ++p.codeTries >= 5) { p.loginCode = null; save(); }
+      if (!code) return [409, { error: "Це ім'я вже зайняте. Якщо це ти, введи свій особистий код.", taken: true }];
+      if (p.lockUntil && p.lockUntil > Date.now()) return [429, { error: 'Забагато спроб, спробуй через кілька хвилин', taken: true }];
+      if (code === p.pin) { p.fails = 0; save(); }
+      else if (p.loginCode && code === p.loginCode) { p.loginCode = null; p.fails = 0; save(); }
+      else {
+        // lock the name for 5 min every 10 wrong tries so the code can't be guessed
+        p.fails = (p.fails || 0) + 1;
+        if (p.fails % 10 === 0) p.lockUntil = Date.now() + 5 * 60 * 1000;
+        if (p.loginCode && p.fails >= 5) p.loginCode = null;
+        save();
         return [403, { error: 'Невірний код', taken: true }];
       }
-      p.loginCode = null; save();
     } else {
       if (Object.keys(db.pairs).length) return [409, { error: 'Жеребкування вже відбулося, нових учасників додати не можна' }];
-      p = { id: crypto.randomBytes(8).toString('hex'), token: crypto.randomBytes(16).toString('hex'), name, want: '', nowant: '', t: Date.now() };
+      p = { id: crypto.randomBytes(8).toString('hex'), token: crypto.randomBytes(16).toString('hex'), pin: newPin(), name, want: '', nowant: '', t: Date.now() };
       db.people.push(p); save();
     }
     return [200, { token: p.token }];
@@ -53,7 +63,7 @@ const api = {
     const me = byToken(b.token);
     const drawn = Object.keys(db.pairs).length > 0;
     const kid = me && drawn ? byId(db.pairs[me.id]) : null;
-    return [200, { me: pub(me), people: db.people.map(p => p.name), drawn, kid: pub(kid), isAdmin: b.admin === db.adminKey }];
+    return [200, { me: me && Object.assign(pub(me), { pin: me.pin }), people: db.people.map(p => p.name), drawn, kid: pub(kid), isAdmin: b.admin === db.adminKey }];
   },
   'POST /api/wish': b => {
     const me = byToken(b.token); if (!me) return [401, { error: 'Немає такого учасника' }];
@@ -89,7 +99,7 @@ const api = {
     if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];
     const p = db.people.find(x => x.name === b.name);
     if (!p) return [404, { error: 'Немає такого учасника' }];
-    p.loginCode = String(crypto.randomInt(100000, 1000000)); p.codeTries = 0; save();
+    p.loginCode = newPin(); p.fails = 0; p.lockUntil = 0; save();
     return [200, { code: p.loginCode }];
   },
   'POST /api/remove': b => {
