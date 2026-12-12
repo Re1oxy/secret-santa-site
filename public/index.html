@@ -159,12 +159,15 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const q=new URLSearchParams(location.search);
-if(q.get('admin')){ls.set('santa_admin',q.get('admin'));history.replaceState(null,'','/')}
+// admin key lives only in this tab (sessionStorage), so other tabs stay normal
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}}};
+ls.set('santa_admin',null);
+if(q.get('admin')){ss.set('santa_admin',q.get('admin'));history.replaceState(null,'','/')}
 let fails=0;
 function ayy(){const o=el('div','ayy');o.setAttribute('role','alertdialog');const d=el('div');const b=el('button','','Добре, я більше не буду');b.type='button';
   d.append(el('span','s','🎅'),el('h3','','Ай-ай-ай!'),el('p','','Грай чесно! Санта все бачить 👀'),b);o.append(d);document.body.append(o);
   const close=()=>o.remove();b.onclick=close;o.onclick=e=>{if(e.target===o)close()};b.focus()}
-let token=ls.get('santa_token'),admin=ls.get('santa_admin'),S=null,msgs=[],tab='kid',lastChat='';
+let token=ls.get('santa_token'),admin=ss.get('santa_admin')||q.get('admin'),S=null,msgs=[],tab='kid',lastChat='';
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const wl=(box,p)=>{box.textContent='';if(p.want){const d=el('div','want');d.append(el('small','','Хоче'),el('span','',p.want));box.append(d)}if(p.nowant){const d=el('div','nowant');d.append(el('small','','Не хоче'),el('span','',p.nowant));box.append(d)}const L=(p.links||[]).filter(u=>/^https?:\/\//i.test(u));if(L.length){const d=el('div','want links');d.append(el('small','','Посилання'));for(const u of L){const a=el('a','',u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60));a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}box.append(d)}box.classList.toggle('hide',!p.want&&!p.nowant&&!L.length)};
 const addLink=v=>{const r=el('div');const i=el('input');i.type='url';i.placeholder='https://...';i.value=v||'';i.setAttribute('aria-label','Посилання');const x=el('button','soft','✕');x.type='button';x.title='Прибрати посилання';x.onclick=()=>r.remove();r.append(i,x);$('lnk').append(r);return i};

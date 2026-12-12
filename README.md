@@ -46,7 +46,7 @@ All optional, set as environment variables:
 | `DATA_DIR`  | folder where `data.json` is stored                    | project folder     |
 | `ADMIN_KEY` | organizer key                                         | random, printed in the log |
 
-The organizer panel is at `https://your-site/?admin=YOUR_KEY`. Don't send this link to anyone. After you open it once, the browser remembers the key.
+The organizer panel is at `https://your-site/?admin=YOUR_KEY`. Don't send this link to anyone. The admin panel only shows up in the tab where you opened that link (it survives a reload, but other tabs and new tabs are normal).
 
 To start a new game from scratch, delete `data.json` (or the file on your volume).
 
