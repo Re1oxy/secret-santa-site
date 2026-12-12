@@ -62,6 +62,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 @media(prefers-reduced-motion:reduce){.ayy *,.shake,.pin.new{animation:none!important}}
+.ren{min-height:40px;padding:0 10px;font-size:16px}
 .chip button{min-height:28px;padding:0 8px;margin-left:6px;font-size:14px;box-shadow:none;background:transparent;color:var(--red2)}
 .reveal{background:linear-gradient(135deg,var(--red),#c21f4a);color:#fff;text-align:center;padding:28px 22px}
 .reveal .lbl{opacity:.9}
@@ -110,7 +111,9 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 </section>
 
 <section class="card hide" id="meCard">
-<div class="hello"><span>🎄</span><b id="myName"></b><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button></div>
+<div class="hello"><span>🎄</span><b id="myName"></b><button class="soft ren" id="renBtn" type="button" title="Змінити ім'я" aria-label="Змінити ім'я">✏️</button><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button></div>
+<form id="rf" class="row hide"><input id="rn" maxlength="40" aria-label="Нове ім'я" autocomplete="off"><button class="green" type="submit">Зберегти</button><button class="soft" type="button" id="rCancel">Скасувати</button></form>
+<div class="msg" id="rMsg"></div>
 <div class="pin" id="pinBox">Твій код для входу: <b id="pin"></b><span>Збережи його. З ним можна зайти з іншого пристрою, і тільки ти його бачиш.</span></div>
 <div class="wl hide" id="myWl"></div>
 <form id="wf" class="hide">
@@ -223,6 +226,10 @@ $('jf').addEventListener('submit',async e=>{e.preventDefault();const name=$('nm'
   $('jb').disabled=false});
 $('wBtn').addEventListener('click',()=>{const m=S.me||{};$('want').value=m.want||'';$('nowant').value=m.nowant||'';$('lnk').textContent='';(m.links||[]).forEach(addLink);$('wf').classList.remove('hide');$('myWl').classList.add('hide');$('wBtn').classList.add('hide');$('want').focus()});
 const closeW=()=>{$('wf').classList.add('hide');$('wBtn').classList.remove('hide');render()};
+$('renBtn').addEventListener('click',()=>{$('rn').value=S.me.name;$('rf').classList.remove('hide');$('rMsg').textContent='';$('rn').focus();$('rn').select()});
+$('rCancel').addEventListener('click',()=>$('rf').classList.add('hide'));
+$('rf').addEventListener('submit',async e=>{e.preventDefault();const name=$('rn').value.trim();if(!name)return;
+  try{await api('rename',{name});$('rf').classList.add('hide');$('rMsg').textContent='Ім\'я змінено ✨';setTimeout(()=>$('rMsg').textContent='',2500);await load()}catch(err){$('rMsg').textContent=err.message}});
 $('addL').addEventListener('click',()=>{if($('lnk').children.length<8)addLink('').focus()});
 $('wCancel').addEventListener('click',closeW);
 $('wf').addEventListener('submit',async e=>{e.preventDefault();

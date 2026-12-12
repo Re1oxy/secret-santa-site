@@ -10,6 +10,7 @@ The UI is in Ukrainian.
 - On signup you get a personal 6-digit code (it's always shown on your card). To log in from another device, type your name + that code.
 - Lost your code? The organizer clicks "код" next to your name in the admin panel and gives you a one-time code.
 - 3 wrong codes in a row and Santa pops up wagging his finger. Ай-ай-ай.
+- You can rename yourself any time (the ✏️ next to your name). Names have to be unique.
 - You can add wishes: what you want, what you definitely don't want, and links to stuff (up to 8).
 - Wishes can be edited any time, even after the draw.
 - The organizer presses "draw" and everyone gets a random person to gift. You only see your own person.

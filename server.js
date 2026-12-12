@@ -65,6 +65,14 @@ const api = {
     const kid = me && drawn ? byId(db.pairs[me.id]) : null;
     return [200, { me: me && Object.assign(pub(me), { pin: me.pin }), people: db.people.map(p => p.name), drawn, kid: pub(kid), isAdmin: b.admin === db.adminKey }];
   },
+  'POST /api/rename': b => {
+    const me = byToken(b.token); if (!me) return [401, { error: 'Немає такого учасника' }];
+    const name = clean(b.name, 40);
+    if (!name) return [400, { error: "Введіть ім'я" }];
+    if (db.people.some(p => p !== me && p.name.toLowerCase() === name.toLowerCase())) return [409, { error: "Таке ім'я вже є" }];
+    me.name = name; save();
+    return [200, { ok: true }];
+  },
   'POST /api/wish': b => {
     const me = byToken(b.token); if (!me) return [401, { error: 'Немає такого учасника' }];
     me.want = clean(b.want, 400); me.nowant = clean(b.nowant, 400);
