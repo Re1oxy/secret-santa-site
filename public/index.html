@@ -111,7 +111,7 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 </section>
 
 <section class="card hide" id="meCard">
-<div class="hello"><span>🎄</span><b id="myName"></b><button class="soft ren" id="renBtn" type="button" title="Змінити ім'я" aria-label="Змінити ім'я">✏️</button><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button></div>
+<div class="hello"><span>🎄</span><b id="myName"></b><button class="soft ren" id="renBtn" type="button" title="Змінити ім'я" aria-label="Змінити ім'я">✏️</button><span class="sp"></span><button class="soft" id="wBtn" type="button">Додати побажання</button><button class="soft" id="out" type="button">Вийти</button></div>
 <form id="rf" class="row hide"><input id="rn" maxlength="40" aria-label="Нове ім'я" autocomplete="off"><button class="green" type="submit">Зберегти</button><button class="soft" type="button" id="rCancel">Скасувати</button></form>
 <div class="msg" id="rMsg"></div>
 <div class="pin" id="pinBox">Твій код для входу: <b id="pin"></b><span>Збережи його. З ним можна зайти з іншого пристрою, і тільки ти його бачиш.</span></div>
@@ -226,6 +226,15 @@ $('jf').addEventListener('submit',async e=>{e.preventDefault();const name=$('nm'
   $('jb').disabled=false});
 $('wBtn').addEventListener('click',()=>{const m=S.me||{};$('want').value=m.want||'';$('nowant').value=m.nowant||'';$('lnk').textContent='';(m.links||[]).forEach(addLink);$('wf').classList.remove('hide');$('myWl').classList.add('hide');$('wBtn').classList.add('hide');$('want').focus()});
 const closeW=()=>{$('wf').classList.add('hide');$('wBtn').classList.remove('hide');render()};
+$('out').addEventListener('click',()=>{
+  const o=el('div','ayy');o.setAttribute('role','dialog');const d=el('div');
+  const p=el('p','','Щоб потім зайти знову, тобі знадобиться твій код:');
+  const c=el('b','',S.me.pin);c.style.cssText='display:block;font:800 30px Unbounded,Rubik,sans-serif;letter-spacing:.12em;color:var(--red2);margin:6px 0 4px';
+  const row=el('div','row');row.style.cssText='justify-content:center;margin:0;padding:0;box-shadow:none;background:none';
+  const yes=el('button','','Вийти');yes.type='button';const no=el('button','soft','Скасувати');no.type='button';row.append(yes,no);
+  d.append(el('h3','','Вийти з акаунту?'),p,c,el('p','','Запиши його, якщо ще не записав.'),row);o.append(d);document.body.append(o);
+  const close=()=>o.remove();no.onclick=close;o.onclick=e=>{if(e.target===o)close()};
+  yes.onclick=()=>{close();token=null;ls.set('santa_token',null);msgs=[];lastChat='';$('chatCard').classList.add('hide');$('nm').value='';load()};no.focus()});
 $('renBtn').addEventListener('click',()=>{$('rn').value=S.me.name;$('rf').classList.remove('hide');$('rMsg').textContent='';$('rn').focus();$('rn').select()});
 $('rCancel').addEventListener('click',()=>$('rf').classList.add('hide'));
 $('rf').addEventListener('submit',async e=>{e.preventDefault();const name=$('rn').value.trim();if(!name)return;

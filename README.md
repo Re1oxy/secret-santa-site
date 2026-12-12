@@ -8,6 +8,7 @@ The UI is in Ukrainian.
 
 - Everyone joins by typing their name. The name gets tied to that device (browser), so nobody can just type someone else's name and get into their account.
 - On signup you get a personal 6-digit code (it's always shown on your card). To log in from another device, type your name + that code.
+- There's a logout button, it shows your code one more time before logging you out.
 - Lost your code? The organizer clicks "код" next to your name in the admin panel and gives you a one-time code.
 - 3 wrong codes in a row and Santa pops up wagging his finger. Ай-ай-ай.
 - You can rename yourself any time (the ✏️ next to your name). Names have to be unique.
