@@ -107,8 +107,8 @@ const api = {
     if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];
     const p = db.people.find(x => x.name === b.name);
     if (!p) return [404, { error: 'Немає такого учасника' }];
-    p.loginCode = newPin(); p.fails = 0; p.lockUntil = 0; save();
-    return [200, { code: p.loginCode }];
+    p.fails = 0; p.lockUntil = 0; save();
+    return [200, { code: p.pin }];
   },
   'POST /api/remove': b => {
     if (b.admin !== db.adminKey) return [403, { error: 'Тільки для організатора' }];

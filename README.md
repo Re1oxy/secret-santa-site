@@ -9,7 +9,7 @@ The UI is in Ukrainian.
 - Everyone joins by typing their name. The name gets tied to that device (browser), so nobody can just type someone else's name and get into their account.
 - On signup you get a personal 6-digit code (it's always shown on your card). To log in from another device, type your name + that code.
 - There's a logout button, it shows your code one more time before logging you out.
-- Lost your code? The organizer clicks "код" next to your name in the admin panel and gives you a one-time code.
+- Forgot your code? The organizer clicks "код" next to your name in the admin panel to see it and tells you.
 - 3 wrong codes in a row and Santa pops up wagging his finger. Ай-ай-ай.
 - You can rename yourself any time (the ✏️ next to your name). Names have to be unique.
 - You can add wishes: what you want, what you definitely don't want, and links to stuff (up to 8).
@@ -153,6 +153,6 @@ Open http://localhost:3000. People on the same Wi-Fi can use `http://your-local-
 ## Notes
 
 - There are no passwords on purpose. The login is a random token saved in the browser. If someone clears their browser data they need a new code from the organizer.
-- After every 10 wrong codes the name is locked for 5 minutes, so codes can't really be brute forced. Admin one-time codes also die after 5 wrong tries.
+- After every 10 wrong codes the name is locked for 5 minutes, so codes can't really be brute forced.
 - Draw needs at least 3 people. Nobody gets themselves.
 - After the draw new people can't join. Reset the draw if someone was late.

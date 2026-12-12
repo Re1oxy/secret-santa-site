@@ -150,7 +150,7 @@ footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 
 <section class="card hide" id="admin">
 <h2>Для організатора</h2>
-<div class="msg" style="margin-top:0">Коли всі запишуться, натисни «Розподілити». Якщо щось пішло не так, жеребкування можна скинути й провести заново. Якщо хтось загубив свій особистий код, натисни «код» біля його імені й передай йому одноразовий код.</div>
+<div class="msg" style="margin-top:0">Коли всі запишуться, натисни «Розподілити». Якщо щось пішло не так, жеребкування можна скинути й провести заново. Якщо хтось забув свій особистий код, натисни «код» біля його імені, щоб його побачити.</div>
 <div class="row"><button class="green" id="draw" type="button">Розподілити</button><button class="soft" id="reset" type="button">Скинути жеребкування</button></div>
 <div class="msg" id="aMsg"></div>
 <div class="chips" id="aList" style="margin-top:14px"></div>
@@ -213,7 +213,7 @@ function render(){
   $('admin').classList.toggle('hide',!S.isAdmin);
   $('draw').disabled=drawn||S.people.length<3;$('reset').disabled=!drawn;
   if(S.isAdmin){if(!$('aMsg').dataset.err)$('aMsg').textContent=!drawn&&S.people.length<3?'Потрібно щонайменше 3 учасники.':'';
-    const A=$('aList');A.textContent='';for(const n of S.people){const c=el('span','chip',n);const k=el('button','','код');k.type='button';k.title='Код входу для '+n;k.onclick=async()=>{try{const r=await api('code',{name:n});$('aMsg').dataset.err='1';$('aMsg').textContent='Код входу для '+n+': '+r.code+' (одноразовий)'}catch(e){$('aMsg').textContent=e.message}};c.append(k);if(!drawn){const x=el('button','','✕');x.type='button';x.title='Видалити '+n;x.onclick=()=>adm('remove',{name:n});c.append(x)}A.append(c)}}
+    const A=$('aList');A.textContent='';for(const n of S.people){const c=el('span','chip',n);const k=el('button','','код');k.type='button';k.title='Показати код '+n;k.onclick=async()=>{try{const r=await api('code',{name:n});$('aMsg').dataset.err='1';$('aMsg').textContent='Особистий код '+n+': '+r.code}catch(e){$('aMsg').textContent=e.message}};c.append(k);if(!drawn){const x=el('button','','✕');x.type='button';x.title='Видалити '+n;x.onclick=()=>adm('remove',{name:n});c.append(x)}A.append(c)}}
 }
 async function adm(p,b){$('aMsg').dataset.err='';try{await api(p,b)}catch(e){$('aMsg').dataset.err='1';$('aMsg').textContent=e.message}load()}
 
