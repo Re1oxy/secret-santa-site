@@ -8,9 +8,7 @@
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 70%,#1d3a78 100%) fixed;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.snow{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,#fff 1.6px,transparent 2.2px),radial-gradient(circle,#ffffffaa 1.1px,transparent 1.6px),radial-gradient(circle,#ffffff66 .8px,transparent 1.2px);background-size:120px 120px,70px 70px,40px 40px;animation:fall 22s linear infinite}
-@keyframes fall{to{background-position:60px 1200px,-40px 700px,20px 400px}}
-@media(prefers-reduced-motion:reduce){.snow{animation:none}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:24px 16px 64px}
 header{text-align:center;color:#fff;padding:8px 0 20px}
 header svg{width:min(260px,62vw);height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 12px 30px #0008)}
@@ -80,7 +78,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .hint{font-size:13px;color:var(--mute);margin:0 0 8px}
 footer{color:#aab8e6;text-align:center;font-size:13px;margin-top:20px}
 </style></head><body>
-<div class="snow" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <main>
 <header>
 <svg viewBox="0 0 260 170" aria-hidden="true">
@@ -252,6 +250,43 @@ $('reset').addEventListener('click',()=>{const r=$('reset');if(r.dataset.c!=='1'
 load();
 setInterval(load,8000);
 setInterval(()=>loadChat(),3000);
+}
+</script>
+<script>
+// snow: each flake has its own size/speed/sway, gets pushed away from the cursor/finger
+{
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,dpr,flakes=[],mx=-1e4,my=-1e4,wind=0,windT=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function flake(top){const r=Math.random()**2*2.6+0.7;return{x:rnd(0,W),y:top?rnd(-H,0):rnd(0,H),r,vy:r*0.35+rnd(0.2,0.5),ph:rnd(0,6.28),sw:rnd(0.4,1.6),fs:rnd(0.005,0.02),vx:0,a:Math.min(1,0.35+r/3.3)}}
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(Math.min(260,W*H/7000));while(flakes.length<n)flakes.push(flake(false));flakes.length=n}
+size();addEventListener('resize',size);
+const pt=(x,y)=>{mx=x;my=y};
+addEventListener('pointermove',e=>pt(e.clientX,e.clientY),{passive:true});
+addEventListener('pointerdown',e=>pt(e.clientX,e.clientY),{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t)pt(t.clientX,t.clientY)},{passive:true});
+document.addEventListener('pointerleave',()=>pt(-1e4,-1e4));
+addEventListener('touchend',()=>pt(-1e4,-1e4));
+const R=110;
+function step(){
+  windT-=1;if(windT<=0){wind=rnd(-0.6,0.6);windT=rnd(200,500)}
+  cx.clearRect(0,0,W,H);cx.fillStyle='#fff';
+  for(const f of flakes){
+    f.ph+=f.fs;
+    const dx=f.x-mx,dy=f.y-my,d2=dx*dx+dy*dy;
+    if(d2<R*R){const d=Math.sqrt(d2)||1,k=(1-d/R)*2.2;f.vx+=dx/d*k;f.y+=dy/d*k*0.8}
+    f.vx*=0.94;
+    f.x+=Math.sin(f.ph)*f.sw*0.5+wind*f.r*0.4+f.vx;f.y+=f.vy;
+    if(f.y>H+5){Object.assign(f,flake(true));f.y=-5}
+    if(f.x<-10)f.x=W+10;else if(f.x>W+10)f.x=-10;
+    cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+  }
+  cx.globalAlpha=1;
+  if(!still)requestAnimationFrame(step);
+}
+step();
 }
 </script>
 </body></html>
